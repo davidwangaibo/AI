@@ -1,0 +1,37 @@
+# 示例：主分支合并后自动发布到 GitHub Pages。
+# 这个文件名以 .example 结尾，GitHub 不会运行它。
+# 确认发布方式后，按项目修改，再改名为 deploy.yml 才会生效。
+# 使用前请核对各 action 的当前版本号。
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify before deploy
+        run: tr -d '\r' < scripts/verify.sh | bash
+      # 需要构建的项目在这里加构建命令，并把下面的 path 改成构建输出目录
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

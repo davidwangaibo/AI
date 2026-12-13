@@ -1,0 +1,17 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run scripts/verify.sh
+        run: tr -d '\r' < scripts/verify.sh | bash
