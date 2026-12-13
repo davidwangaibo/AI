@@ -13,11 +13,19 @@ done
 echo "规则文件齐全"
 
 echo "== 项目检查 =="
-# 在下面加入本项目真实的构建和测试命令，例如：
-#   npm ci
-#   npm run build
-#   npm test
-#   python -m pytest
-echo "还没有配置项目检查命令（请编辑 scripts/verify.sh）"
+PYTHON_BIN=""
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+    PYTHON_BIN="$candidate"
+    break
+  fi
+done
+if [ -z "$PYTHON_BIN" ]; then
+  echo "未找到可用的 python3 或 python"
+  exit 1
+fi
+
+echo "使用解释器: $($PYTHON_BIN --version 2>&1)"
+"$PYTHON_BIN" -m unittest discover -s tests -v
 
 echo "== 完成 =="
